@@ -1,0 +1,37 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --color-bg: #f6f1e7;
+    --color-text: #0f1419;
+    --color-surface: #ffffff;
+    --color-accent: #e76f51;
+    --color-muted: #6c757d;
+  }
+
+  .dark {
+    --color-bg: #121417;
+    --color-text: #f1f3f5;
+    --color-surface: #1b1f24;
+    --color-accent: #2a9d8f;
+    --color-muted: #adb5bd;
+  }
+
+  body {
+    background: var(--color-bg);
+    color: var(--color-text);
+  }
+}
+
+@layer components {
+  .container-app {
+    @apply mx-auto w-full max-w-6xl px-4;
+  }
+
+  .card-surface {
+    background: var(--color-surface);
+    box-shadow: 0 12px 30px rgba(15, 20, 25, 0.12);
+  }
+}
