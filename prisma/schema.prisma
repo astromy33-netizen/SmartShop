@@ -1,0 +1,73 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Admin {
+  id               String         @id @default(uuid())
+  email            String         @unique
+  passwordHash     String
+  telegramId       String         @unique
+  telegramUsername String?
+  lastSentAt       DateTime?
+  challenge        Challenge?
+  sessions         AdminSession[]
+}
+
+model Challenge {
+  digest    String   @id
+  adminId   String   @unique
+  admin     Admin    @relation(fields: [adminId], references: [id], onDelete: Cascade)
+  codeMac   String
+  remaining Int      @default(5)
+  expiresAt DateTime
+}
+
+model AdminSession {
+  digest    String   @id
+  adminId   String
+  admin     Admin    @relation(fields: [adminId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+
+  @@index([adminId])
+  @@index([expiresAt])
+}
+
+model LoginQuota {
+  key      String   @id
+  count    Int
+  resetsAt DateTime
+}
+
+model ProductSetting {
+  id        String   @id
+  price     Int
+  available Boolean
+  updatedAt DateTime @updatedAt
+}
+
+enum OrderStatus {
+  NEW
+  PROCESSING
+  DONE
+  CANCELLED
+}
+
+model CustomerOrder {
+  id          String      @id
+  name        String
+  phone       String
+  fulfillment String
+  address     String?
+  items       Json
+  total       Int
+  status      OrderStatus @default(NEW)
+  notified    Boolean     @default(false)
+  createdAt   DateTime    @default(now())
+
+  @@index([createdAt])
+}

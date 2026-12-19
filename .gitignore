@@ -5,3 +5,7 @@ dist/
 .env.*
 !.env.example
 *.log
+.next/
+*.tsbuildinfo
+next-env.d.ts
+src/generated/

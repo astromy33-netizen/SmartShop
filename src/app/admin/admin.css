@@ -1,0 +1,100 @@
+.admin { --accent: #c34700; --soft: #fff3e8; --muted: #596478; --border: #e2e6ec;
+  min-height: 100dvh; padding: 22px 5vw 54px; background: #f7f8fa; color: #17181d; }
+.admin :is(a, button, input, select):focus-visible { outline: 3px solid #145eb7; outline-offset: 3px; }
+.admin svg { width: 19px; height: 19px; flex-shrink: 0; }
+.admin p, .admin small { color: var(--muted); }
+.admin [role=alert], .admin .warning { color: #ad2323; font-size: 14px; }
+.admin button, .admin-header, .admin a, .admin label.price, .editor strong, .admin-title, .step-top, .list-header,
+.admin .field, .admin nav, .order-entry, .pager { display: flex; align-items: center; gap: 9px; }
+.admin-header, .workspace { width: min(1080px, 100%); margin-inline: auto; }
+.admin-header { gap: 20px; }
+.admin-logo { font-size: 22px; letter-spacing: -.8px; font-weight: 900; }
+.admin-logo img { border-radius: 50%; }
+.admin-logo span { color: #d55200; margin-left: -4px; }
+.store-link { margin-left: auto; font-size: 15px; }
+.admin a:hover, .admin .back:hover { color: var(--accent); }
+.admin button { justify-content: center; font-weight: 800; }
+.admin button:disabled { opacity: .75; }
+.logout, .save { border: 1px solid var(--border); border-radius: 12px; min-height: 42px; padding: 0 15px; background: white; }
+.logout:hover, .save:hover { color: var(--accent); background: var(--soft); }
+.admin h1, .admin h2 { font-weight: 900; line-height: 1.17; letter-spacing: -.035em; }
+.admin h1 { font-size: clamp(27px, 4vw, 36px); }
+.login-page { display: flex; flex-direction: column;
+  background: radial-gradient(ellipse at center, #ffead5 0%, #fff6ee 40%, #fff 83%); }
+.login-wrap { flex: 1; display: grid; place-items: center; padding: 36px 0; }
+.login-card { width: min(100%, 456px); padding: 38px; background: white; border-radius: 28px;
+  border: 1px solid #f3e5da; box-shadow: 0 18px 70px #7334090d; }
+.step-top, .admin-title, .list-header, .order-entry, .pager { justify-content: space-between; }
+.step-icon { padding: 14px; background: var(--soft); color: var(--accent); border-radius: 18px; }
+.step-icon svg { width: 29px; height: 29px; }
+.step-count { text-align: right; font-size: 14px; color: var(--muted); font-weight: 800; }
+.step-count div { display: flex; gap: 5px; margin-top: 6px; }
+.step-count i { width: 40px; height: 5px; background: var(--border); border-radius: 12px; }
+.step-count i:first-child, .step-count i.active { background: #f97316; }
+.login-card h1 { margin: 24px 0 9px; }
+.login-card form { margin-top: 26px; display: grid; gap: 19px; }
+.login-card label { font-size: 15px; font-weight: 800; }
+.admin .field, .admin .code, .admin .price, .order-summary select {
+  min-height: 50px; border: 1px solid #ced4dc; border-radius: 13px; padding: 0 14px; font-size: 16px; }
+.admin .field, .admin .code { margin-top: 7px; width: 100%; }
+.admin .field { color: var(--muted); gap: 12px; }
+.admin .field:focus-within, .admin .price:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px #ffe7d4; }
+.admin .field input, .admin .price input { flex: 1; min-width: 0; width: 0; color: #141416; outline: none; font-weight: 600; }
+.admin .field button { min-height: 42px; padding: 0 3px; }
+.admin .code { letter-spacing: .32em; text-align: center; font-size: 24px; }
+.admin .primary { background: var(--accent); color: white; min-height: 52px; border-radius: 14px; margin-top: 4px; }
+.admin .primary:hover { background: #a63e00; }
+.workspace { margin-top: 48px; }
+.admin-title p, .admin-panel > p { margin-top: 8px; overflow-wrap: anywhere; }
+.mode, .list-header span { color: #a13b00; background: var(--soft); border-radius: 22px; font-size: 14px;
+  padding: 7px 14px; letter-spacing: 0; font-weight: 800; }
+.admin nav { margin-top: 30px; gap: 24px; }
+.admin nav a { padding: 12px 2px; border-bottom: 3px solid transparent; font-weight: 800; }
+.admin nav a[aria-current] { border-color: var(--accent); color: var(--accent); }
+.admin nav b { background: #e9ebef; padding: 1px 8px; border-radius: 12px; font-size: 13px; }
+.admin-panel { margin-top: 18px; background: white; border: 1px solid var(--border); border-radius: 22px; padding: 30px; }
+.admin-panel h2 { font-size: 25px; }
+.list-header span { display: inline-block; vertical-align: middle; margin-left: 6px; }
+.list-header a, .pager a { color: var(--accent); font-size: 15px; }
+.no-orders { padding: 70px 12px; text-align: center; }
+.no-orders svg { width: 48px; height: 48px; margin: 0 auto 14px; color: #858e9e; }
+.product-list { margin-top: 24px; }
+.admin .editor { display: grid; grid-template-columns: minmax(0,1fr) 165px 125px 145px; gap: 18px; align-items: center; }
+.editor, .order-entry { border-top: 1px solid var(--border); padding: 18px 0; }
+.editor strong { gap: 14px; font-weight: 850; }
+.editor .laptop-photo { width: 60px; margin: 0; flex-shrink: 0; }
+.editor strong > svg { width: 60px; height: 23px; color: var(--muted); }
+.admin .price { min-height: 42px; color: var(--muted); }
+.available { cursor: pointer; white-space: nowrap; }
+.available input { width: 17px; height: 17px; margin-right: 8px; vertical-align: middle; accent-color: var(--accent); }
+.editor p { grid-column: 1/-1; }
+.order-entry { margin-top: 18px; gap: 18px; }
+.order-details { overflow-wrap: anywhere; }
+.order-details h3 { margin: 7px 0; }
+.order-details a { display: inline; color: var(--accent); white-space: nowrap; }
+.order-summary { text-align: right; flex-shrink: 0; }
+.order-summary b { display: block; margin-bottom: 8px; font-size: 22px; }
+@media(max-width:900px) {
+  .admin .editor { grid-template-columns: 1fr 1fr; gap: 12px; }
+  .editor strong { grid-column: 1/-1; }
+  .editor .save { grid-column: 1/-1; }
+}
+@media(max-width:620px) {
+  .admin { padding: 16px 4vw 32px; }
+  .admin-header { gap: 10px; }
+  .admin-logo { font-size: 18px; gap: 7px; }
+  .admin-logo img { width: 34px; }
+  .dashboard .store-link { display: none; }
+  .dashboard .admin-header { justify-content: space-between; }
+  .login-card { padding: 24px 18px; border-radius: 20px; }
+  .workspace { margin-top: 32px; }
+  .admin-title, .order-entry { align-items: start; flex-direction: column; }
+  .admin nav { gap: 18px; margin-top: 14px; font-size: 15px; }
+  .admin nav a { gap: 6px; }
+  .admin-panel { padding: 18px 13px; margin-top: 8px; }
+  .admin-panel h2 { font-size: 22px; }
+  .list-header { flex-wrap: wrap; }
+  .order-summary { text-align: left; }
+  .admin .price { padding-inline: 8px; }
+  .admin .editor { font-size: 14px; gap: 10px; }
+}
