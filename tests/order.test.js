@@ -61,3 +61,26 @@ test("live mode requires explicit consent from a live form and confirms API succ
   fetch.mock.mockImplementation(async () => { throw Error("offline"); });
   assert.equal((await request(live)).status, 502);
 });
+
+test("delivery requires an address and does not add an unconfirmed fee", async () => {
+  delete process.env.SHOP_MODE;
+  const delivery = { ...sample, fulfillment: "delivery", total: 151000 };
+  for (const address of [null, "    ", "12345", "Дом\nДругой адрес", "Я".repeat(181)]) {
+    assert.equal((await request({ ...delivery, address })).status, 400);
+  }
+  const { status, data } = await request({ ...delivery, address: "Бишкек, Тестовая 10" });
+  assert.equal(status, 200);
+  assert.match(data.text, /Доставка по запросу: Бишкек, Тестовая 10/);
+  assert.match(data.text, /Итого: 151\s000 сом\nСтоимость доставки не включена/);
+});
+
+test("pickup ignores old delivery addresses and rejects stale totals or methods", async () => {
+  delete process.env.SHOP_MODE;
+  const pickup = { ...sample, fulfillment: "pickup", address: "Старый адрес" };
+  const { data } = await request(pickup);
+  assert.match(data.text, /Самовывоз/);
+  assert.doesNotMatch(data.text, /Старый адрес/);
+  for (const patch of [{ total: 10 }, { fulfillment: "unknown" }, { name: ".." }]) {
+    assert.equal((await request({ ...sample, ...patch })).status, 400);
+  }
+});

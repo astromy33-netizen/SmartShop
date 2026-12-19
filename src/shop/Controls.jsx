@@ -1,20 +1,25 @@
 import { useEffect, useRef } from "react";
 import { Check, Heart, ShoppingCart, X } from "lucide-react";
 
-export function Modal({ title, close, children, t }) {
+export function Modal({ title, close, children, t, busy = false }) {
   const ref = useRef(null);
   useEffect(() => {
     const dialog = ref.current;
     dialog.showModal();
     return () => dialog.close();
   }, []);
+  useEffect(() => {
+    ref.current.scrollTop = 0;
+    ref.current.querySelector("h2").focus({ preventScroll: true });
+  }, [title]);
   return (
     <dialog ref={ref} className="shop-dialog" aria-labelledby="shop-dialog-title"
-      onCancel={close} onClick={event => { if (event.target === ref.current) close(); }}>
+      onCancel={event => { event.preventDefault(); if (!busy) close(); }}
+      onClick={event => { if (!busy && event.target === ref.current) close(); }}>
       <div className="dialog-body">
         <div className="row">
-          <h2 id="shop-dialog-title">{title}</h2>
-          <button className="icon" onClick={close} aria-label={t.close}><X /></button>
+          <h2 id="shop-dialog-title" tabIndex={-1}>{title}</h2>
+          <button className="icon dialog-close" disabled={busy} onClick={close} aria-label={t.close}><X /></button>
         </div>
         {children}
       </div>

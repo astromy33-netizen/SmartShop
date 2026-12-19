@@ -1,25 +1,4 @@
-import { catalog, maxQuantity, money } from "../src/shop/catalog.js";
-
-function orderText({ name, phone, items } = {}) {
-  if (typeof name !== "string" || !/^[\p{L} .’'-]{2,60}$/u.test(name.trim()) ||
-      typeof phone !== "string" || !/^\+?[\d ()-]{7,24}$/.test(phone) ||
-      !/^\d{7,15}$/.test(phone.replace(/\D/g, "")) ||
-      !Array.isArray(items) || !items.length || items.length > catalog.length) return null;
-
-  const seen = new Set();
-  const lines = ["🛒 Okurmen Shop", name.trim(), phone, ""];
-  let total = 0;
-  for (const row of items) {
-    const product = catalog.find(item => item.id === row?.id);
-    if (!product || seen.has(row.id) || !Number.isInteger(row.qty) ||
-        row.qty < 1 || row.qty > maxQuantity) return null;
-    seen.add(row.id);
-    const amount = product.price * row.qty;
-    total += amount;
-    lines.push(product.name + " × " + row.qty + " — " + money(amount));
-  }
-  return [...lines, "", "Итого: " + money(total)].join("\n");
-}
+import { orderText } from "../src/shop/checkout.js";
 
 async function readBody(req) {
   if (req.body !== undefined) return req.body;

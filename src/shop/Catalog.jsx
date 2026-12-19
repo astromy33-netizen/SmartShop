@@ -72,7 +72,7 @@ export function Details({ product, close, actions }) {
     <Modal t={t} title={product.name} close={close}>
       <Photo product={product} />
       <dl>{specs.map((value, i) => <div className="row" key={i}><dt>{t.specs[i]}</dt><dd>{value}</dd></div>)}</dl>
-      <div className="row">
+      <div className="row product-actions">
         <b>{money(product.price)}</b>
         <Favorite product={product} {...actions} />
         <Buy product={product} {...actions} />
