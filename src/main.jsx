@@ -1,21 +1,24 @@
-import React from "react";
+import React, { lazy, Suspense } from "react";
 import ReactDOM from "react-dom/client";
-import { Provider } from "react-redux";
-import { BrowserRouter } from "react-router-dom";
+import { BrowserRouter, Routes, Route } from "react-router-dom";
 import "./index.css";
-import App from "./app/App";
-import { store } from "./app/store";
-import "./i18n";
+import Shop from "./shop/Shop";
 import ErrorBoundary from "./components/ErrorBoundary";
+
+// The original book store loads its own MockAPI configuration and Redux store.
+const LegacyApp = lazy(() => import("./app/App"));
 
 ReactDOM.createRoot(document.getElementById("root")).render(
   <React.StrictMode>
-    <Provider store={store}>
-      <ErrorBoundary>
-        <BrowserRouter>
-          <App />
-        </BrowserRouter>
-      </ErrorBoundary>
-    </Provider>
+    <ErrorBoundary>
+      <BrowserRouter>
+        <Suspense fallback={null}>
+          <Routes>
+            <Route index element={<Shop />} />
+            <Route path="*" element={<LegacyApp />} />
+          </Routes>
+        </Suspense>
+      </BrowserRouter>
+    </ErrorBoundary>
   </React.StrictMode>
 );
