@@ -3,6 +3,7 @@ import { createInterface } from "node:readline/promises";
 import { Writable } from "node:stream";
 import { z } from "zod";
 import { db } from "../src/server/db";
+import { adminProfile } from "./admin-profile";
 import { hashPassword } from "../src/server/password";
 
 config({ path: [".env.local", ".env"], quiet: true });
@@ -25,10 +26,18 @@ async function readPassword() {
 }
 
 async function setup() {
-  const email = z.email().parse(process.env.ADMIN_EMAIL?.trim().toLowerCase());
-  const telegramId = z.string().regex(/^[1-9]\d{0,15}$/).parse(process.env.ADMIN_TELEGRAM_ID);
-  const username = process.env.ADMIN_TELEGRAM_USERNAME?.replace(/^@/, "") || null;
-  const telegramUsername = z.string().regex(/^\w{1,32}$/).nullable().parse(username);
+  const profile = adminProfile(process.env);
+  if (!profile.data) {
+    console.error(profile.errors.join("\n"));
+    process.exitCode = 1;
+    return;
+  }
+  if (!process.env.DATABASE_URL) {
+    console.error("Для создания администратора укажите DATABASE_URL.");
+    process.exitCode = 1;
+    return;
+  }
+  const { email, telegramId, telegramUsername } = profile.data;
   const password = z.string().min(12).max(128).refine(s => s.trim().length >= 12).parse(await readPassword());
   const data = { passwordHash: await hashPassword(password), telegramId, telegramUsername, lastSentAt: null };
   await db().$transaction(async tx => {
