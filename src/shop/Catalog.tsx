@@ -1,148 +1,128 @@
-import { useState } from "react";
+"use client";
+import { useEffect, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import {
-  ArrowUpDown, BriefcaseBusiness, ChevronDown, Flame, Gamepad2, GraduationCap,
-  LayoutGrid, Palette, Search, SlidersHorizontal, X,
+  ArrowUpDown, BriefcaseBusiness, ChevronDown, Gamepad2, GraduationCap, LayoutGrid,
+  Palette, Search, SearchX, SlidersHorizontal, X,
 } from "lucide-react";
-import type { Actions, Category, Labels, Laptop, Panel } from "./types";
-import { money } from "./catalog";
-import { Buy, Favorite, Modal, Photo } from "./Controls";
+import { Modal } from "./Controls";
+import { drive, ProductGrid } from "./Products";
+import { Breadcrumbs, useShop } from "./Shop";
+import { defaults, filterOptions, matches, queryString, readQuery } from "./filters";
+import type { Facet, Filters, Query } from "./filters";
+import type { Category } from "./types";
 
 const icons = { all: LayoutGrid, study: GraduationCap, work: BriefcaseBusiness, gaming: Gamepad2, design: Palette };
-const defaults = { brand: "", ram: "", price: "" };
-const getBrands = (laptops: Laptop[]) => [...new Set(laptops.map(item => item.name.split(" ")[0]))].sort();
-const getMemory = (laptops: Laptop[]) => [...new Set(laptops.map(item => item.ram))].sort((a, b) => a - b);
-const drive = (size: number) => size === 1024 ? "1 ТБ" : size + " ГБ";
+const sorts = ["popular", "asc", "desc"] as const;
 
-function Filters({ t, filters, apply, close, laptops }: {
-  t: Labels; filters: typeof defaults; apply: (values: typeof defaults) => void; close: () => void; laptops: Laptop[];
-}) {
-  const brands = getBrands(laptops);
-  const memory = getMemory(laptops);
-  return (
-    <Modal t={t} title={t.filters} close={close}>
-      <form className="shop-fields" onSubmit={event => {
-        event.preventDefault();
-        const form = new FormData(event.currentTarget);
-        apply({ brand: String(form.get("brand")), ram: String(form.get("ram")), price: String(form.get("price")) });
-      }}>
-        <label>{t.brand}
-          <select name="brand" defaultValue={filters.brand}>
-            <option value="">{t.any}</option>
-            {brands.map(b => <option key={b}>{b}</option>)}
-          </select>
-        </label>
-        <label>{t.ram}
-          <select name="ram" defaultValue={filters.ram}>
-            <option value="">{t.any}</option>
-            {memory.map(n => <option value={n} key={n}>{n} ГБ</option>)}
-          </select>
-        </label>
-        <label>{t.price}
-          <input name="price" type="number" min="1" defaultValue={filters.price} placeholder="100 000" />
-        </label>
-        <button className="action">{t.apply}</button>
-        <button type="button" onClick={() => apply(defaults)}>{t.reset}</button>
-      </form>
-    </Modal>
-  );
+function FilterFields({ filters, change }: { filters: Filters; change: (values: Partial<Filters>) => void }) {
+  const { t, laptops } = useShop();
+  const options = filterOptions(laptops);
+  const groups: [Facet, string][] = [["brand", t.brand], ["ram", t.ram], ["ssd", t.storage]];
+  return <div className="filter-fields">
+    <fieldset>
+      <legend>{t.price}</legend>
+      <div className="price-range">
+        {(["min", "max"] as const).map(key => <input key={key} name={key} inputMode="numeric" maxLength={9}
+          aria-label={key === "min" ? t.from : t.to} placeholder={key === "min" ? t.from : t.to}
+          value={filters[key]} onChange={e => change({ [key]: e.target.value.replace(/\D/g, "") })} />)}
+      </div>
+      {filters.max && Number(filters.min) > Number(filters.max) && <small role="alert">{t.invalidPrice}</small>}
+    </fieldset>
+    {groups.map(([key, label]) => <fieldset key={key}>
+      <legend>{label}</legend>
+      {options[key].map(value => <label key={value}>
+        <input type="checkbox" name={key} value={value} checked={filters[key].includes(value)}
+          onChange={e => change({ [key]: e.target.checked
+            ? [...filters[key], value] : filters[key].filter(item => item !== value) })} />
+        {key === "ram" ? value + " ГБ" : key === "ssd" ? drive(Number(value)) : value}
+      </label>)}
+    </fieldset>)}
+  </div>;
 }
 
-function ProductCard({ product, open, actions }: { product: Laptop; open: () => void; actions: Actions }) {
-  const { name, price, oldPrice, badge, cpu, ram, ssd } = product;
-  const { t } = actions;
-  return (
-    <article className="product-card">
-      <div className="row card-top">
-        {badge && <span className={"tag " + badge}>{badge === "hit" && <Flame />}{t[badge]}</span>}
-        {oldPrice && <span className="tag discount">−{Math.round((1 - price / oldPrice) * 100)}%</span>}
-        <Favorite product={product} {...actions} />
-      </div>
-      <button className="product-main" onClick={open} aria-label={name}>
-        <Photo product={product} />
-        <strong>{name}</strong>
-      </button>
-      <p>{product.screen}″ · {cpu}</p>
-      <p>{ram} ГБ RAM · {drive(ssd)} SSD</p>
-      <div className="row card-bottom">
-        <div>{oldPrice && <s>{money(oldPrice)}</s>}<b>{money(price)}</b></div>
-        <Buy product={product} {...actions} />
-      </div>
-    </article>
-  );
+function MobileFilters({ query, close, apply }: { query: Query; close: () => void; apply: (q: Query) => void }) {
+  const { t, laptops } = useShop();
+  const [draft, setDraft] = useState(query);
+  return <Modal t={t} title={t.filters} close={close}>
+    <FilterFields filters={draft} change={patch => setDraft({ ...draft, ...patch })} />
+    <div className="filter-actions row">
+      <button onClick={() => setDraft(defaults)}>{t.clear}</button>
+      <button className="action" disabled={!!draft.max && Number(draft.min) > Number(draft.max)}
+        onClick={() => apply(draft)}>{t.apply} · {matches(laptops, draft).length}</button>
+    </div>
+  </Modal>;
 }
 
-export function Details({ product, close, actions }: { product: Laptop; close: () => void; actions: Actions }) {
-  const { t } = actions;
-  const specs = [product.screen + "″", product.cpu, product.ram + " ГБ", drive(product.ssd) + " SSD", product.gpu];
-  return (
-    <Modal t={t} title={product.name} close={close}>
-      <Photo product={product} />
-      <dl>{specs.map((value, i) => <div className="row" key={i}><dt>{t.specs[i]}</dt><dd>{value}</dd></div>)}</dl>
-      <div className="row product-actions">
-        <b>{money(product.price)}</b>
-        <Favorite product={product} {...actions} />
-        <Buy product={product} {...actions} />
-      </div>
-    </Modal>
-  );
-}
-
-export default function Catalog({ actions, open, demo, laptops }: { actions: Actions; open: (panel: Panel) => void; demo: boolean; laptops: Laptop[] }) {
-  const { t } = actions;
-  const [search, setSearch] = useState("");
-  const [sort, setSort] = useState(0);
-  const [category, setCategory] = useState<Category>("all");
+export default function Catalog() {
+  const { t, laptops, demo } = useShop();
+  const params = useSearchParams();
+  // Next updates search params in a transition. Text inputs need an immediate state update.
+  const [query, setQuery] = useState(() => readQuery(params, laptops));
+  useEffect(() => {
+    // Read the latest address even if a previous keystroke just finished rendering.
+    setQuery(readQuery(new URLSearchParams(window.location.search), laptops));
+  }, [params, laptops]);
   const [filtering, setFiltering] = useState(false);
-  const [filters, setFilters] = useState(defaults);
-  const count = Object.values(filters).filter(Boolean).length;
-  const results = laptops.filter(item =>
-    (category === "all" || item.tags.includes(category)) &&
-    (!filters.brand || item.name.startsWith(filters.brand + " ")) &&
-    (!filters.price || item.price <= Number(filters.price)) &&
-    (!filters.ram || item.ram === Number(filters.ram)) &&
-    [item.name, item.cpu, item.gpu].join(" ").toLowerCase().includes(search.trim().toLowerCase())
-  );
-  if (sort) results.sort((a, b) => (sort === 1 ? 1 : -1) * (a.price - b.price));
+  const count = Number(!!query.min || !!query.max) + query.brand.length + query.ram.length + query.ssd.length;
+  const results = matches(laptops, query);
+  const active = queryString(query);
 
-  return (
-    <section id="catalog">
-      <div className="shop-width">
-        <div className="row catalog-head">
-          <h2>{t.catalog}{demo && <small title={t.disclaimer}>Демо</small>}</h2>
-          <label className="shop-search">
-            <Search /><input aria-label={t.search} placeholder={t.search} value={search} onChange={e => setSearch(e.target.value)} />
-            {search && <button aria-label={t.remove} onClick={() => setSearch("")}><X /></button>}
-          </label>
-          <button className="filter-open" onClick={() => setFiltering(true)}>
-            <SlidersHorizontal />{t.filters}{count > 0 && " (" + count + ")"}
-          </button>
-        </div>
-        <div className="row catalog-tools">
-          <div className="categories">
-            {(Object.entries(t.categories) as [Category, string][]).map(([key, label]) => {
-              const Icon = icons[key];
-              return <button key={key} aria-pressed={key === category} onClick={() => setCategory(key)}>
-                <Icon />{label}
-              </button>;
-            })}
-          </div>
-          <label className="shop-sort">
-            <ArrowUpDown />{t.sort[sort]}<ChevronDown />
-            <select aria-label={t.sort[sort]} value={sort} onChange={e => setSort(Number(e.target.value))}>
-              {t.sort.map((label, i) => <option key={i} value={i}>{label}</option>)}
-            </select>
-          </label>
-        </div>
-        <div className="product-grid">
-          {results.map(product => <ProductCard key={product.id} product={product} actions={actions} open={() => open(product)} />)}
-        </div>
-        {!results.length && <div className="shop-empty">
-          <p>{t.noResults}</p>
-          <button className="action" onClick={() => { setSearch(""); setFilters(defaults); setCategory("all"); }}>{t.reset}</button>
-        </div>}
-        {filtering && <Filters laptops={laptops} t={t} filters={filters} close={() => setFiltering(false)}
-          apply={values => { setFilters(values); setFiltering(false); }} />}
+  function update(patch: Partial<Query>, replace = false) {
+    const next = { ...query, ...patch };
+    setQuery(next);
+    const address = "/catalog" + queryString(next);
+    if (address === location.pathname + location.search) return;
+    // Native history is integrated with Next's useSearchParams. Keep typing out of the Back stack.
+    if (replace) window.history.replaceState(null, "", address);
+    else window.history.pushState(null, "", address);
+  }
+
+  return <section id="catalog" className="shop-width store-page">
+    <Breadcrumbs title={t.nav.catalog} />
+    <div className="row catalog-head">
+      <h1 className="page-heading">{t.catalog}{demo && <small title={t.disclaimer}>Демо</small>}</h1>
+      <div className="shop-search">
+        <Search /><input aria-label={t.search} placeholder={t.search} maxLength={100}
+          value={query.q} onChange={e => update({ q: e.target.value }, true)} />
+        {query.q && <button aria-label={t.remove} onClick={() => update({ q: "" })}><X /></button>}
       </div>
-    </section>
-  );
+      <button className="filter-open" onClick={() => setFiltering(true)}>
+        <SlidersHorizontal />{t.filters}{count > 0 && " (" + count + ")"}
+      </button>
+    </div>
+    <div className="row catalog-tools">
+      <div className="categories">
+        {(Object.keys(icons) as Category[]).map(key => {
+          const Icon = icons[key];
+          return <button key={key} aria-pressed={key === query.category} onClick={() => update({ category: key })}>
+            <Icon />{t.categories[key]}
+          </button>;
+        })}
+      </div>
+      <span className="result-count" role="status">{t.found} · {results.length}</span>
+      <label className="shop-sort">
+        <ArrowUpDown />{t.sort[sorts.indexOf(query.sort)]}<ChevronDown />
+        <select aria-label={t.sortBy} value={query.sort} onChange={e => update({ sort: sorts[e.target.selectedIndex] })}>
+          {sorts.map((sort, i) => <option key={sort} value={sort}>{t.sort[i]}</option>)}
+        </select>
+      </label>
+    </div>
+    <div className="listing">
+      <aside className="filter-sidebar">
+        <div className="row"><h2><SlidersHorizontal />{t.filters}</h2>
+          <button disabled={!active} onClick={() => update(defaults)}>{t.clear}</button>
+        </div>
+        <FilterFields filters={query} change={patch => update(patch, "min" in patch || "max" in patch)} />
+      </aside>
+      <div className="catalog-results">
+        {active && results.length > 0 && <button className="mobile-reset" onClick={() => update(defaults)}>{t.reset}<X /></button>}
+        {results.length ? <ProductGrid products={results} query={active} /> : <div className="shop-empty">
+          <SearchX /><p>{t.noResults}</p><button className="action" onClick={() => update(defaults)}>{t.reset}</button>
+        </div>}
+      </div>
+    </div>
+    {filtering && <MobileFilters query={query} close={() => setFiltering(false)}
+      apply={values => { update(values); setFiltering(false); }} />}
+  </section>;
 }

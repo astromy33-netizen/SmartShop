@@ -1,21 +1,41 @@
 "use client";
-import { useEffect, useState } from "react";
-import {
-  ArrowRight, ArrowUpRight, ShieldCheck, Heart, MapPin, Menu, MonitorCog, Phone,
-  Settings2, ShoppingCart, Wind, Wrench,
-} from "lucide-react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { createContext, useContext, useEffect, useState } from "react";
+import { ChevronRight, Heart, MapPin, Menu, Phone, ShoppingCart } from "lucide-react";
 import { useStored } from "./storage";
 import type { Actions, Cart, Item, Labels, Language, Laptop, Panel, Service } from "./types";
 import { maxQuantity, money } from "./catalog";
 import { labels } from "./labels";
 import Basket from "./Basket";
-import Catalog, { Details } from "./Catalog";
 import { Buy, Favorite, Modal, Photo } from "./Controls";
-import hero from "./assets/hero.webp";
 import { Brand, InstagramIcon, WhatsAppIcon } from "./BrandIcons";
 import { brand } from "./brand";
 
-const serviceIcons = [Settings2, MonitorCog, Wind];
+type Store = {
+  t: Labels;
+  language: Language;
+  actions: Actions;
+  laptops: Laptop[];
+  services: Service[];
+  demo: boolean;
+};
+const StoreContext = createContext<Store | null>(null);
+
+export function useShop() {
+  const store = useContext(StoreContext);
+  if (!store) throw new Error("Missing shop layout");
+  return store;
+}
+
+export function Breadcrumbs({ title, catalogHref }: { title: string; catalogHref?: string }) {
+  const { t } = useShop();
+  return <div className="breadcrumbs">
+    <Link href="/">{t.nav.home}</Link><ChevronRight />
+    {catalogHref && <><Link href={catalogHref}>{t.nav.catalog}</Link><ChevronRight /></>}
+    <span aria-current="page">{title}</span>
+  </div>;
+}
 
 const parseLanguage = (raw: unknown): Language => raw === "kg" ? "kg" : "ru";
 const parseFavorites = (raw: unknown): string[] => Array.isArray(raw) ? raw.filter(id => typeof id === "string") : [];
@@ -26,30 +46,18 @@ const parseCart = (raw: unknown): Cart => {
 };
 
 function Navigation({ t, close }: { t: Labels; close?: () => void }) {
-  const [active, setActive] = useState("home");
-  useEffect(() => {
-    function track() {
-      const section = Object.keys(t.nav).filter(id => document.getElementById(id)!.getBoundingClientRect().top <= 125).pop();
-      const end = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2;
-      const target = window.location.hash.slice(1);
-      const atTarget = ["about", "services"].includes(target) &&
-        document.getElementById(target)!.getBoundingClientRect().top >= 0;
-      setActive(end ? (atTarget ? target : "contacts") : section || "home");
-    }
-    track();
-    window.addEventListener("scroll", track);
-    window.addEventListener("hashchange", track);
-    return () => {
-      window.removeEventListener("scroll", track);
-      window.removeEventListener("hashchange", track);
-    };
-  }, [t]);
-  return <nav>{Object.entries(t.nav).map(([id, label]) =>
-    <a key={id} href={"#" + id} onClick={close} aria-current={active === id ? "location" : undefined}>{label}</a>
-  )}</nav>;
+  const path = usePathname();
+  return <nav>{Object.entries(t.nav).map(([id, label]) => {
+    const href = id === "home" ? "/" : "/" + id;
+    const active = path === href || path.startsWith(href + "/");
+    return <Link key={id} href={href} onClick={close} aria-current={active ? "page" : undefined}>{label}</Link>;
+  })}</nav>;
 }
 
-export default function Shop({ catalog, demo }: { catalog: Item[]; demo: boolean }) {
+export default function Shop({ catalog, demo, children }: {
+  catalog: Item[]; demo: boolean; children: React.ReactNode;
+}) {
+  const path = usePathname();
   const laptops = catalog.filter((item): item is Laptop => item.image !== undefined);
   const services = catalog.filter((item): item is Service => item.image === undefined);
   const [language, setLanguage] = useStored<Language>("language", "ru", parseLanguage);
@@ -63,6 +71,7 @@ export default function Shop({ catalog, demo }: { catalog: Item[]; demo: boolean
   useEffect(() => {
     document.documentElement.lang = language === "kg" ? "ky" : "ru";
   }, [language]);
+  useEffect(() => { setPanel(null); }, [path]);
   function update(id: string, qty: number) {
     setCart(current => ({ ...current, [id]: Math.min(maxQuantity, Math.max(qty, 0)) }));
   }
@@ -77,10 +86,10 @@ export default function Shop({ catalog, demo }: { catalog: Item[]; demo: boolean
     },
   };
   return (
-    <div className="shop" id="home">
+    <div className="shop">
       <header className="shop-top">
         <div className="shop-bar shop-width row">
-          <a href="#home" className="shop-logo"><Brand /></a>
+          <Link href="/" className="shop-logo"><Brand /></Link>
           <Navigation t={t} />
           <div className="shop-buttons">
             <div className="languages">
@@ -97,51 +106,13 @@ export default function Shop({ catalog, demo }: { catalog: Item[]; demo: boolean
           </div>
         </div>
       </header>
-      <main>
-        <section className="shop-width shop-hero">
-          <div>
-            <div className="hero-info">
-              <span><MapPin />{t.city}</span><span><ShieldCheck />{t.support}</span>
-            </div>
-            <h1>{t.title}<br /><em>{t.accent}</em></h1>
-            <p>{t.intro}</p>
-            <div className="hero-actions">
-              <a className="action" href="#catalog">{t.browse}<ArrowRight /></a>
-              <a className="action whatsapp" href={brand.whatsapp} target="_blank" rel="noopener noreferrer" title={brand.phone}>
-                <WhatsAppIcon />WhatsApp
-              </a>
-            </div>
-          </div>
-          <img src={hero.src} alt={t.bundle} width="1536" height="1024" fetchPriority="high" />
-        </section>
-        <Catalog laptops={laptops} demo={demo} actions={actions} open={setPanel} />
-        <section className="shop-width shop-section" id="services">
-          <h2>{t.services}</h2>
-          <div className="service-grid">
-            {services.map(service => {
-              const i = service.serviceIndex;
-              const Icon = serviceIcons[i];
-              return <article key={service.id}>
-                <Icon />
-                <h3>{language === "kg" ? service.kg : service.name}</h3>
-                <p>{t.descriptions[i]}</p>
-                <div className="row"><b>{money(service.price)}</b><Buy product={service} {...actions} /></div>
-              </article>;
-            })}
-          </div>
-        </section>
-        <section id="about" className="shop-width">
-          <Brand />
-          <div>
-            <h2>{t.about}</h2><p>{t.info}</p>
-            <a href={brand.instagram} target="_blank" rel="noopener noreferrer"><InstagramIcon />@{brand.name}<ArrowUpRight /></a>
-          </div>
-        </section>
-      </main>
-      <footer id="contacts">
+      <StoreContext.Provider value={{ t, language, actions, laptops, services, demo }}>
+        <main>{children}</main>
+      </StoreContext.Provider>
+      <footer>
         <div className="shop-width">
-          <h2>{t.nav.contacts} · {brand.name}</h2>
           <div className="contact-row">
+            <Link href="/contacts"><strong>{brand.name}</strong></Link>
             <span><MapPin />{t.city}</span>
             <a href={brand.tel}><Phone />{brand.phone}</a>
             <a href={brand.whatsapp} target="_blank" rel="noopener noreferrer"><WhatsAppIcon />WhatsApp</a>
@@ -155,12 +126,13 @@ export default function Shop({ catalog, demo }: { catalog: Item[]; demo: boolean
         {!saved.length && <p>{t.noFavorites}</p>}
         {saved.map(product => <div className="row order-line" key={product.id}>
           <Photo product={product} />
-          <button className="line-name" onClick={() => setPanel(product)}><strong>{product.name}</strong><p>{money(product.price)}</p></button>
+          <Link className="line-name" href={"/catalog/" + product.id} onClick={close}>
+            <strong>{product.name}</strong><p>{money(product.price)}</p>
+          </Link>
           <Favorite {...actions} product={product} />
           <Buy {...actions} product={product} />
         </div>)}
       </Modal>}
-      {panel && typeof panel === "object" && <Details product={panel} actions={actions} close={close} />}
       {panel === "cart" && <Basket catalog={catalog} t={t} language={language} demo={demo} cart={cart}
         close={close} update={update} clear={() => setCart({})} />}
     </div>

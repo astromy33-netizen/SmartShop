@@ -10,7 +10,7 @@ export type Laptop = Product & {
 export type Service = Product & { kg: string; serviceIndex: number; image?: undefined };
 export type Item = Laptop | Service;
 export type Cart = Record<string, number>;
-export type Panel = "cart" | "favorites" | "menu" | Laptop | null;
+export type Panel = "cart" | "favorites" | "menu" | null;
 export type Actions = {
   t: Labels; cart: Cart; favorites: string[];
   toggleFavorite(id: string): void; onBuy(product: Product): void;
