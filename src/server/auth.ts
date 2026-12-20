@@ -1,3 +1,4 @@
+import { brand } from "../shop/brand";
 import { createHash, createHmac, randomBytes, randomInt } from "node:crypto";
 import { db } from "./db";
 import { passwordMatches } from "./password";
@@ -56,7 +57,7 @@ export async function login(email: string, password: string) {
   });
   if (!issued) return { error: "limited" } as const;
   const sent = await sendTelegram(bot, admin.telegramId,
-    "Okurmen Shop · Код входа в панель администратора: " + code +
+    brand.name + " · Код входа в панель администратора: " + code +
     "\nДействует 5 минут. Никому не сообщайте код. Если вы не запрашивали вход, смените пароль.", true);
   if (!sent) {
     await db().challenge.deleteMany({ where: { digest: challenge.digest } });

@@ -1,3 +1,4 @@
+import { brand } from "./brand";
 import { maxQuantity, money } from "./catalog";
 import type { Errors, Fields, Product } from "./types";
 
@@ -25,7 +26,7 @@ export function orderText(data: OrderInput, catalog: Product[]) {
       !Array.isArray(items) || !items.length || items.length > catalog.length) return null;
 
   const seen = new Set();
-  const lines = ["🛒 Okurmen Shop", name.trim(), phone.trim(),
+  const lines = ["🛒 " + brand.name, name.trim(), phone.trim(),
     fulfillment === "delivery" ? "Доставка по запросу: " + address!.trim() : "Самовывоз",
     "Оплата при получении", ""];
   let total = 0;

@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import {
-  ArrowRight, ArrowUpRight, Clock3, Heart, MapPin, Menu, MonitorCog, Phone,
+  ArrowRight, ArrowUpRight, ShieldCheck, Heart, MapPin, Menu, MonitorCog, Phone,
   Settings2, ShoppingCart, Wind, Wrench,
 } from "lucide-react";
 import { useStored } from "./storage";
@@ -12,9 +12,8 @@ import Basket from "./Basket";
 import Catalog, { Details } from "./Catalog";
 import { Buy, Favorite, Modal, Photo } from "./Controls";
 import hero from "./assets/hero.webp";
-import logo from "./assets/logo.webp";
-import mouse from "./assets/mouse.webp";
-
+import { Brand, InstagramIcon, WhatsAppIcon } from "./BrandIcons";
+import { brand } from "./brand";
 
 const serviceIcons = [Settings2, MonitorCog, Wind];
 
@@ -80,8 +79,8 @@ export default function Shop({ catalog, demo }: { catalog: Item[]; demo: boolean
   return (
     <div className="shop" id="home">
       <header className="shop-top">
-        <div className="shop-bar row">
-          <a href="#home" className="shop-logo"><img src={logo.src} alt="" /><span>Okurmen <em>Shop</em></span></a>
+        <div className="shop-bar shop-width row">
+          <a href="#home" className="shop-logo"><Brand /></a>
           <Navigation t={t} />
           <div className="shop-buttons">
             <div className="languages">
@@ -101,14 +100,19 @@ export default function Shop({ catalog, demo }: { catalog: Item[]; demo: boolean
       <main>
         <section className="shop-width shop-hero">
           <div>
+            <div className="hero-info">
+              <span><MapPin />{t.city}</span><span><ShieldCheck />{t.support}</span>
+            </div>
             <h1>{t.title}<br /><em>{t.accent}</em></h1>
             <p>{t.intro}</p>
             <div className="hero-actions">
               <a className="action" href="#catalog">{t.browse}<ArrowRight /></a>
-              <a className="action dark" href="#services"><Wrench />{t.serviceLink}</a>
+              <a className="action whatsapp" href={brand.whatsapp} target="_blank" rel="noopener noreferrer" title={brand.phone}>
+                <WhatsAppIcon />WhatsApp
+              </a>
             </div>
           </div>
-          <img src={hero.src} alt="MacBook Pro" width="1536" height="1024" fetchPriority="high" />
+          <img src={hero.src} alt={t.bundle} width="1536" height="1024" fetchPriority="high" />
         </section>
         <Catalog laptops={laptops} demo={demo} actions={actions} open={setPanel} />
         <section className="shop-width shop-section" id="services">
@@ -127,20 +131,21 @@ export default function Shop({ catalog, demo }: { catalog: Item[]; demo: boolean
           </div>
         </section>
         <section id="about" className="shop-width">
-          <img alt="" src={mouse.src} loading="lazy" />
+          <Brand />
           <div>
             <h2>{t.about}</h2><p>{t.info}</p>
-            <a href="https://www.okurmen.com/" target="_blank" rel="noreferrer">{t.site}<ArrowUpRight /></a>
+            <a href={brand.instagram} target="_blank" rel="noopener noreferrer"><InstagramIcon />@{brand.name}<ArrowUpRight /></a>
           </div>
         </section>
       </main>
       <footer id="contacts">
         <div className="shop-width">
-          <h2>{t.nav.contacts} · Okurmen IT</h2>
+          <h2>{t.nav.contacts} · {brand.name}</h2>
           <div className="contact-row">
-            <a href="https://2gis.kg/bishkek/geo/70000001037584102"><MapPin />{t.address}</a>
-            <a href="tel:+996221015684"><Phone />+996 221 015 684</a>
-            <span><Clock3 />{t.hours}</span>
+            <span><MapPin />{t.city}</span>
+            <a href={brand.tel}><Phone />{brand.phone}</a>
+            <a href={brand.whatsapp} target="_blank" rel="noopener noreferrer"><WhatsAppIcon />WhatsApp</a>
+            <a href={brand.instagram} target="_blank" rel="noopener noreferrer"><InstagramIcon />@{brand.name}</a>
           </div>
           {demo && <p>{t.demo} · {t.disclaimer}</p>}
         </div>

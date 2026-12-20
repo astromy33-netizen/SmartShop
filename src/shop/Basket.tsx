@@ -78,7 +78,7 @@ function ContactForm({ t, fields, setFields, demo, back, review }: {
     {fields.fulfillment === "delivery" ? <>
       {input("address", t.addressLabel, 180, t.addressHint, "street-address")}
       <p className="checkout-hint">{t.deliveryNote}</p>
-    </> : <p className="checkout-hint">{t.address} · {t.hours}</p>}
+    </> : <p className="checkout-hint">{t.pickupNote}</p>}
     <button className="action">{t.review}<ArrowRight /></button>
     <button type="button" className="checkout-back" onClick={back}><ArrowLeft />{t.cart}</button>
   </form>;
@@ -154,7 +154,7 @@ export default function Basket({ t, cart, update, close, demo, language, clear, 
         </button> : <>
           <div className="review-info">
             <strong>{fields.name} · {fields.phone}</strong>
-            <p>{t[fields.fulfillment]} · {delivery ? fields.address : t.address}</p>
+            <p>{t[fields.fulfillment]} · {delivery ? fields.address : t.city}</p>
             <p>{t.payment}</p>
             {delivery && <p className="checkout-hint">{t.deliveryNote}</p>}
           </div>

@@ -3,14 +3,15 @@ import { sessionAdmin } from "@/server/auth";
 import { challengeCookie, sessionCookie } from "@/server/cookies";
 import { db } from "@/server/db";
 import { inventory, isDemo } from "@/server/catalog";
-import logo from "@/shop/assets/logo.webp";
+import { Brand } from "@/shop/BrandIcons";
+import { brand } from "@/shop/brand";
 import { ArrowUpRight, Boxes, ClipboardList, RotateCw } from "lucide-react";
 import { Login, Logout, OrderStatusSelect, ProductEditor } from "./controls";
 import { money } from "@/shop/catalog";
 import "./admin.css";
 
 export const metadata = {
-  title: "Управление магазином · Okurmen Shop",
+  title: "Управление магазином · " + brand.name,
   robots: { index: false, follow: false },
 };
 
@@ -21,7 +22,7 @@ export default async function Admin({ searchParams }: { searchParams: Promise<{ 
   const catalog = params.tab === "catalog";
   const page = Math.max(1, Math.min(100000, Number(params.page) | 0));
   const header = <header className="admin-header">
-    <a className="admin-logo" href="/"><img width="42" height="42" src={logo.src} alt="" />Okurmen <span>Shop</span></a>
+    <a className="admin-logo" href="/"><Brand /></a>
     <a className="store-link" href="/">В магазин <ArrowUpRight /></a>
     {admin && <Logout />}
   </header>;

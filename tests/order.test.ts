@@ -24,6 +24,7 @@ test("demo totals come from the catalog and never reach Telegram", async t => {
   const { status, data } = await request(sample);
   assert.equal(status, 200);
   assert.equal(data.demo, true);
+  assert.equal(data.text.split("\n")[0], "🛒 techno.bulak");
   assert.match(data.text, /Итого: 151\s000 сом/);
   assert.equal(fetch.mock.callCount(), 0);
 });
